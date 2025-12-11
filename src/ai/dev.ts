@@ -1,1 +1,5 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/suggest-product-categories.ts';
+import '@/ai/flows/fetch-and-summarize-product-data.ts';

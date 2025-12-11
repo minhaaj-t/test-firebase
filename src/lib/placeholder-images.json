@@ -1,3 +1,48 @@
 {
-  "placeholderImages": []
+  "products": [
+    {
+      "id": "1",
+      "name": "Modern Minimalist Desk Lamp",
+      "description": "A sleek and stylish LED desk lamp, perfect for any modern workspace. Features adjustable brightness and color temperature for optimal lighting.",
+      "price": "$49.99",
+      "availability": "In Stock",
+      "imageUrl": "https://picsum.photos/seed/lamp/600/400",
+      "imageHint": "desk lamp",
+      "isBest": true,
+      "url": "https://example.com/product/lamp"
+    },
+    {
+      "id": "2",
+      "name": "Ergonomic Office Chair",
+      "description": "Stay comfortable and productive with this ergonomic office chair, featuring lumbar support, adjustable armrests, and a breathable mesh back.",
+      "price": "$279.99",
+      "availability": "In Stock",
+      "imageUrl": "https://picsum.photos/seed/chair/600/400",
+      "imageHint": "office chair",
+      "isBest": true,
+      "url": "https://example.com/product/chair"
+    },
+    {
+      "id": "3",
+      "name": "Wireless Noise-Cancelling Headphones",
+      "description": "Immerse yourself in pure sound with these premium noise-cancelling headphones. Enjoy up to 30 hours of battery life on a single charge.",
+      "price": "$349.00",
+      "availability": "Out of Stock",
+      "imageUrl": "https://picsum.photos/seed/headphones/600/400",
+      "imageHint": "headphones",
+      "isBest": false,
+      "url": "https://example.com/product/headphones"
+    },
+    {
+      "id": "4",
+      "name": "Smart Reusable Notebook",
+      "description": "The last notebook you'll ever need. Digitize your handwritten notes and send them to your favorite cloud services with the companion app.",
+      "price": "$29.97",
+      "availability": "In Stock",
+      "imageUrl": "https://picsum.photos/seed/notebook/600/400",
+      "imageHint": "smart notebook",
+      "isBest": false,
+      "url": "https://example.com/product/notebook"
+    }
+  ]
 }
