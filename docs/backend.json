@@ -1,85 +1,92 @@
+
 {
   "entities": {
-    "Product": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Product",
+    "UserProfile": {
+      "title": "User Profile",
       "type": "object",
-      "description": "Represents a product curated in the CuratedCart application.",
+      "description": "Represents a user's profile information.",
       "properties": {
-        "id": {
+        "uid": {
           "type": "string",
-          "description": "Unique identifier for the Product entity."
+          "description": "The user's unique ID."
         },
-        "url": {
+        "email": {
           "type": "string",
-          "description": "The URL of the product page.",
-          "format": "uri"
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the user's profile picture."
+        }
+      },
+      "required": ["uid", "email"]
+    },
+    "Recipe": {
+      "title": "Recipe",
+      "type": "object",
+      "description": "Represents a single recipe in the recipe book.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the recipe."
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of ingredients for the recipe."
+        },
+        "instructions": {
+          "type": "string",
+          "description": "The cooking instructions for the recipe."
         },
         "imageUrl": {
           "type": "string",
-          "description": "URL of the product image.",
-          "format": "uri"
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the product."
-        },
-        "description": {
-          "type": "string",
-          "description": "A description of the product."
-        },
-        "price": {
-          "type": "number",
-          "description": "The price of the product."
-        },
-        "availability": {
-          "type": "boolean",
-          "description": "Indicates whether the product is currently available."
-        },
-        "isBest": {
-          "type": "boolean",
-          "description": "Indicates if the product is marked as one of the 'best' products."
-        },
-        "lastUpdated": {
-          "type": "string",
-          "description": "Timestamp of the last time the product details were updated.",
-          "format": "date-time"
+          "format": "uri",
+          "description": "A URL for an image of the dish."
         }
       },
-      "required": [
-        "id",
-        "url",
-        "name",
-        "price",
-        "availability"
-      ]
+      "required": ["title", "ingredients", "instructions"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["google.com"]
   },
   "firestore": {
     "structure": [
       {
-        "path": "/products/{productId}",
+        "path": "/users/{userId}",
         "definition": {
-          "entityName": "Product",
           "schema": {
-            "$ref": "#/backend/entities/Product"
+            "$ref": "#/entities/UserProfile"
           },
-          "description": "Stores product information fetched and curated by users. 'productId' is the unique identifier for each product.",
-          "params": [
-            {
-              "name": "productId",
-              "description": "The unique identifier for the product."
-            }
-          ]
+          "description": "Stores public profile information for each user.",
+          "rules": {
+            "read": "true",
+            "write": "isOwner(userId)"
+          }
+        }
+      },
+      {
+        "path": "/users/{userId}/recipes/{recipeId}",
+        "definition": {
+          "schema": {
+            "$ref": "#/entities/Recipe"
+          },
+          "description": "Stores recipes created by a specific user.",
+          "rules": {
+            "read": "isOwner(userId)",
+            "write": "isOwner(userId)"
+          }
         }
       }
-    ],
-    "reasoning": "The Firestore structure is designed to support the CuratedCart application, focusing on storing and managing product information. The primary collection is `/products`, which stores individual product documents. Given the application's core features (Product Link Input, Automated Data Fetching, Product Display, Best Products Section, Manual Editing) the structure is straightforward and optimized for querying and managing products.\n\n**Authorization Independence:** Currently, the design lacks specific user ownership or collaborative features. If user-specific products or collaborative carts are introduced, the structure should be modified to include user-specific subcollections (e.g., `/users/{userId}/products/{productId}`) or membership maps within product documents. If 'best' products are curated by admins, a separate `/roles_admin/{uid}` collection should be used for role management (DBAC).\n\n**QAPs (Rules are not Filters):** The structure supports listing products via the `/products` collection. If the 'best' products section needs to be secured (e.g., only accessible to admins or specific users), these products should be moved into a separate collection to avoid filtering and maintain security (Structural Segregation). If specific fields need to be read-restricted, they must be moved to another collection."
+    ]
   }
 }

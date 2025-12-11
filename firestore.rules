@@ -1,66 +1,20 @@
-/**
- * Core Philosophy:
- * This ruleset establishes a secure, read-only data catalog model for the CuratedCart
- * application. The primary goal is to make all product information publicly accessible for
- * reading while completely prohibiting any client-side modifications (creations, updates,
- * or deletions). This posture assumes that the product data is managed exclusively by a
- * trusted backend service or an administrative tool using the Firebase Admin SDK, which
- * bypasses these security rules.
- *
- * Data Structure:
- * The data is organized in a single, top-level collection:
- * - /products/{productId}: Stores individual documents for each curated product.
- *
- * Key Security Decisions:
- * - Public Read Access: All users, whether authenticated or anonymous, can freely read
- *   individual product documents (`get`) and list the entire product catalog (`list`).
- *   This supports the core UI features of displaying products.
- * - Write Operations Disabled: All client-side write operations (`create`, `update`,
- *   `delete`) are explicitly denied. This prevents unauthorized users from tampering with
- *   the product catalog, ensuring data integrity.
- * - No User Ownership: The rules do not implement any user-specific ownership or roles,
- *   aligning with the initial application design that lacks user accounts managing
- *   products.
- */
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Helper functions for readability and reuse.
     
-    /**
-     * Checks if a user is authenticated.
-     */
-    // function isSignedIn() {
-    //   return request.auth != null;
-    // }
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
 
-    /**
-     * @description
-     *   Provides public, read-only access to the product catalog. All client-side
-     *   writes are disabled to ensure the integrity of the catalog, which is assumed
-     *   to be managed by a trusted backend service.
-     * @path
-     *   /products/{productId}
-     * @allow
-     *   An unauthenticated user can read a product's details: `(get) /products/prod123`.
-     *   Any user can list all available products: `(list) /products`.
-     * @deny
-     *   An authenticated user attempts to create a new product: `(create) /products/newProd`.
-     *   Any user attempts to modify an existing product: `(update) /products/prod123`.
-     * @principle
-     *   Secures a public data catalog by making it read-only for clients. This is a common
-     *   and secure pattern when data is curated and managed by a backend process.
-     */
-    match /products/{productId} {
-      // Allow anyone to get or list products.
-      allow get: if true;
-      allow list: if true;
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if isOwner(userId);
 
-      // Deny all client-side write operations.
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      match /recipes/{recipeId} {
+        allow read, write: if isOwner(userId);
+      }
     }
   }
 }
