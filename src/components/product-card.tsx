@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import type { Product } from '@/types';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Star, Edit, Trash2, ExternalLink } from 'lucide-react';
@@ -88,7 +88,7 @@ export function ProductCard({ product, onUpdate, onToggleBest, onDelete }: Produ
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => onDelete(product.id)} className={cn(Button({variant: "destructive"}))}>
+                      <AlertDialogAction onClick={() => onDelete(product.id)} className={cn(buttonVariants({variant: "destructive"}))}>
                         Delete
                       </AlertDialogAction>
                     </AlertDialogFooter>
