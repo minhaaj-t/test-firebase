@@ -1,0 +1,85 @@
+{
+  "entities": {
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product curated in the CuratedCart application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Product entity."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL of the product page.",
+          "format": "uri"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the product image.",
+          "format": "uri"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the product."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the product."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the product."
+        },
+        "availability": {
+          "type": "boolean",
+          "description": "Indicates whether the product is currently available."
+        },
+        "isBest": {
+          "type": "boolean",
+          "description": "Indicates if the product is marked as one of the 'best' products."
+        },
+        "lastUpdated": {
+          "type": "string",
+          "description": "Timestamp of the last time the product details were updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "url",
+        "name",
+        "price",
+        "availability"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Stores product information fetched and curated by users. 'productId' is the unique identifier for each product.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier for the product."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the CuratedCart application, focusing on storing and managing product information. The primary collection is `/products`, which stores individual product documents. Given the application's core features (Product Link Input, Automated Data Fetching, Product Display, Best Products Section, Manual Editing) the structure is straightforward and optimized for querying and managing products.\n\n**Authorization Independence:** Currently, the design lacks specific user ownership or collaborative features. If user-specific products or collaborative carts are introduced, the structure should be modified to include user-specific subcollections (e.g., `/users/{userId}/products/{productId}`) or membership maps within product documents. If 'best' products are curated by admins, a separate `/roles_admin/{uid}` collection should be used for role management (DBAC).\n\n**QAPs (Rules are not Filters):** The structure supports listing products via the `/products` collection. If the 'best' products section needs to be secured (e.g., only accessible to admins or specific users), these products should be moved into a separate collection to avoid filtering and maintain security (Structural Segregation). If specific fields need to be read-restricted, they must be moved to another collection."
+  }
+}
