@@ -35,7 +35,7 @@ const descriptionPrompt = ai.definePrompt({
   
   To do this, imagine you have analyzed the product listings on major retail and e-commerce websites like Lulu Hypermarket, Nesto, Carrefour, Amazon, and Noon.
   
-  Each description should have a slightly different angle or tone to appeal to different customer segments. They should be compelling, persuasive, and highlight the key benefits of the product.
+  Each description should be detailed, at least 100 words long, have a slightly different angle or tone to appeal to different customer segments. They should be compelling, persuasive, and highlight the key benefits of the product.
   
   Return the 5 descriptions in the required JSON format.
   `,
