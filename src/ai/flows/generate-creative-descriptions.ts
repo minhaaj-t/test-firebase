@@ -38,7 +38,7 @@ To ensure the descriptions are top-quality, you must analyze the style, tone, an
 - https://www.carrefourqatar.com/
 - https://snoonu.com/
 
-Each of the 5 descriptions must be substantial, with multiple sentences and rich content, aiming for at least 150 words. They should be persuasive, highlight key benefits, and use powerful, marketing-focused language to appeal to different customer segments.
+Each of the 5 descriptions must be extremely substantial, with multiple paragraphs and rich, detailed content. Aim for a length of at least 800 words for each description. They should be persuasive, highlight key benefits, and use powerful, marketing-focused language to appeal to different customer segments. The content must be realistic and sound like it was written by a professional copywriter.
 
 Return the 5 descriptions in the required JSON format.
   `,
