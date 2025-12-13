@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import type { Product } from '@/types';
-import type { FetchAndSummarizeProductDataOutput } from '@/ai/flows/fetch-and-summarize-product-data';
+import type { GenerateProductDataOutput } from '@/ai/flows/generate-product-data';
 import { initialProducts } from '@/lib/initial-products';
 import { Header } from '@/components/header';
 import { ProductAddForm } from '@/components/product-add-form';
@@ -15,14 +15,15 @@ export default function Home() {
 
   const handleAddProduct = useCallback(
     (
-      newProductData: FetchAndSummarizeProductDataOutput,
-      url: string
+      newProductData: GenerateProductDataOutput,
+      productName: string
     ) => {
       const newProduct: Product = {
         ...newProductData,
         id: crypto.randomUUID(),
         isBest: false,
-        productUrl: url,
+        productName: productName,
+        productUrl: `https://example.com/product/${productName.toLowerCase().replace(/\s/g, '-')}`,
       };
       setProducts((prev) => [newProduct, ...prev]);
     },

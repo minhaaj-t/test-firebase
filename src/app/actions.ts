@@ -1,18 +1,18 @@
 'use server';
 
 import { z } from 'zod';
-import { fetchAndSummarizeProductData, FetchAndSummarizeProductDataOutput } from '@/ai/flows/fetch-and-summarize-product-data';
+import { generateProductData, GenerateProductDataOutput } from '@/ai/flows/generate-product-data';
 
 const formSchema = z.object({
-  productUrl: z.string().url({ message: 'Please enter a valid URL.' }),
+  productName: z.string().min(3, { message: 'Please enter a valid product name.' }),
 });
 
 type ActionState = {
   message: string;
-  product?: FetchAndSummarizeProductDataOutput;
-  productUrl?: string;
+  product?: GenerateProductDataOutput;
+  productName?: string;
   errors?: {
-    productUrl?: string[];
+    productName?: string[];
   };
 };
 
@@ -21,27 +21,27 @@ export async function addProductAction(
   formData: FormData
 ): Promise<ActionState> {
   const validatedFields = formSchema.safeParse({
-    productUrl: formData.get('productUrl'),
+    productName: formData.get('productName'),
   });
 
   if (!validatedFields.success) {
     return {
-      message: 'Invalid URL',
+      message: 'Invalid product name',
       errors: validatedFields.error.flatten().fieldErrors,
     };
   }
 
   try {
-    const productData = await fetchAndSummarizeProductData({
-      productUrl: validatedFields.data.productUrl,
+    const productData = await generateProductData({
+      productName: validatedFields.data.productName,
     });
     return {
       message: 'Product added successfully.',
       product: productData,
-      productUrl: validatedFields.data.productUrl,
+      productName: validatedFields.data.productName,
     };
   } catch (error) {
     console.error(error);
-    return { message: 'An error occurred while fetching product data.' };
+    return { message: 'An error occurred while generating product data.' };
   }
 }
