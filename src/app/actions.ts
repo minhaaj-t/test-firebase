@@ -1,7 +1,7 @@
 'use server';
 
 import { z } from 'zod';
-import { generateProductData, GenerateProductDataOutput } from '@/ai/flows/generate-product-data';
+import { generateCreativeDescriptions } from '@/ai/flows/generate-creative-descriptions';
 
 const formSchema = z.object({
   productName: z.string().min(3, { message: 'Please enter a valid product name.' }),
@@ -9,14 +9,14 @@ const formSchema = z.object({
 
 type ActionState = {
   message: string;
-  product?: GenerateProductDataOutput;
+  descriptions?: string[];
   productName?: string;
   errors?: {
     productName?: string[];
   };
 };
 
-export async function addProductAction(
+export async function generateCreativeDescriptionsAction(
   prevState: ActionState | null,
   formData: FormData
 ): Promise<ActionState> {
@@ -30,18 +30,21 @@ export async function addProductAction(
       errors: validatedFields.error.flatten().fieldErrors,
     };
   }
+  
+  const productName = validatedFields.data.productName;
 
   try {
-    const productData = await generateProductData({
-      productName: validatedFields.data.productName,
-    });
+    const result = await generateCreativeDescriptions({ productName });
     return {
-      message: 'Product added successfully.',
-      product: productData,
-      productName: validatedFields.data.productName,
+      message: 'Descriptions generated successfully.',
+      descriptions: result.descriptions,
+      productName: productName,
     };
   } catch (error) {
     console.error(error);
-    return { message: 'An error occurred while generating product data.' };
+    return { 
+        message: 'An error occurred while generating descriptions.',
+        productName: productName,
+    };
   }
 }
