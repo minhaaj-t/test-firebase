@@ -29,15 +29,18 @@ const descriptionPrompt = ai.definePrompt({
   name: 'descriptionPrompt',
   input: {schema: GenerateCreativeDescriptionsInputSchema},
   output: {schema: GenerateCreativeDescriptionsOutputSchema},
-  prompt: `You are a world-class expert in e-commerce marketing and copywriting.
-  
-  Your task is to generate 5 unique and highly creative product descriptions for the product: "{{{productName}}}".
-  
-  To do this, imagine you have analyzed the product listings on major retail and e-commerce websites like Lulu Hypermarket, Nesto, Carrefour, Amazon, and Noon.
-  
-  Each description should be detailed, at least 100 words long, have a slightly different angle or tone to appeal to different customer segments. They should be compelling, persuasive, and highlight the key benefits of the product.
-  
-  Return the 5 descriptions in the required JSON format.
+  prompt: `You are a world-class expert in e-commerce marketing and copywriting, tasked with creating powerful and realistic product descriptions.
+
+Your goal is to generate 5 unique and compelling descriptions for the product: "{{{productName}}}".
+
+To ensure the descriptions are top-quality, you must analyze the style, tone, and marketing language used on the following major e-commerce websites:
+- https://gcc.luluhypermarket.com/en-qa/
+- https://www.carrefourqatar.com/
+- https://snoonu.com/
+
+Each of the 5 descriptions must be substantial, with multiple sentences and rich content, aiming for at least 150 words. They should be persuasive, highlight key benefits, and use powerful, marketing-focused language to appeal to different customer segments.
+
+Return the 5 descriptions in the required JSON format.
   `,
 });
 
