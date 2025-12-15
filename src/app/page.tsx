@@ -1,7 +1,9 @@
 'use client';
 
-import { useActionState, useRef, useEffect } from 'react';
+import { useActionState, useRef, useEffect, useState } from 'react';
+import DOMPurify from 'dompurify';
 import { generateCreativeDescriptionsAction } from '@/app/actions';
+import { generateEcommContentAction } from '@/app/actions';
 import { Header } from '@/components/header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,8 +13,14 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 
 export default function Home() {
+  const [geminiApiKey, setGeminiApiKey] = useState('');
   const [state, formAction, isPending] = useActionState(
-    generateCreativeDescriptionsAction,
+    generateCreativeDescriptionsAction.bind(null, geminiApiKey),
+    null
+  );
+
+  const [ecommContentState, generateEcommContentFormAction, isEcommContentPending] = useActionState(
+    generateEcommContentAction,
     null
   );
   const formRef = useRef<HTMLFormElement>(null);
@@ -36,6 +44,16 @@ export default function Home() {
           <CardHeader>
             <CardTitle>Creative Product Description Writer</CardTitle>
             <CardDescription>
+              Enter your Gemini API Key below, or <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">get a free one here</a>.
+            </CardDescription>
+            <Input
+              type="password"
+              placeholder="YOUR_GEMINI_API_KEY"
+              value={geminiApiKey || 'AIzaSyC8yEpzexicj1CIy2gQ9z5Bv2N7l2apKqU'}
+              onChange={(e) => setGeminiApiKey(e.target.value)}
+              className="mt-2"
+            />
+            <CardDescription className="mt-4">
               Enter a product name, and we'll generate five creative descriptions for you, inspired by top e-commerce sites.
             </CardDescription>
           </CardHeader>
@@ -99,13 +117,21 @@ export default function Home() {
             <CardContent className="space-y-4">
               {state.descriptions.map((desc, index) => (
                 <div key={index} className="p-4 border rounded-lg shadow-sm bg-card transition-all hover:shadow-md">
-                    <p className="text-card-foreground">{desc}</p>
+                  <p
+                    className="text-card-foreground"
+                    dangerouslySetInnerHTML={{
+                      __html: DOMPurify.sanitize(
+                        `<p>${desc.replace(/\r?\n\s*\r?\n/g, '</p><p>').replace(/\r?\n/g, '<br />')}</p>`
+                      ),
+                    }}
+                  ></p>
                 </div>
               ))}
             </CardContent>
           </Card>
         )}
-      </main>
-    </div>
-  );
-}
+
+        </main>
+      </div>
+    );
+  }

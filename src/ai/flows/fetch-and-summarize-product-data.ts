@@ -8,12 +8,13 @@
  * - FetchAndSummarizeProductDataOutput - The return type for the fetchAndSummarizeProductData function.
  */
 
-import {ai} from '@/ai/genkit';
+import {initializeGenkit} from '@/ai/genkit';
 import {z} from 'genkit';
 import { fetchProductDetails } from '../../services/product-data-fetcher';
 
 const FetchAndSummarizeProductDataInputSchema = z.object({
   productUrl: z.string().url().describe('The URL of the product page.'),
+  geminiApiKey: z.string().optional().describe('Optional Gemini API Key.'),
 });
 export type FetchAndSummarizeProductDataInput = z.infer<typeof FetchAndSummarizeProductDataInputSchema>;
 

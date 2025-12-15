@@ -8,13 +8,14 @@
  * - SuggestProductCategoriesOutput - The return type for the suggestProductCategories function.
  */
 
-import {ai} from '@/ai/genkit';
+import {initializeGenkit} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const SuggestProductCategoriesInputSchema = z.object({
   productDescription: z
     .string()
     .describe('The description of the product for which categories are suggested.'),
+  geminiApiKey: z.string().optional().describe('Optional Gemini API Key.'),
 });
 export type SuggestProductCategoriesInput = z.infer<
   typeof SuggestProductCategoriesInputSchema
@@ -32,24 +33,27 @@ export type SuggestProductCategoriesOutput = z.infer<
 export async function suggestProductCategories(
   input: SuggestProductCategoriesInput
 ): Promise<SuggestProductCategoriesOutput> {
+  const ai = initializeGenkit(input.geminiApiKey);
+
+  const prompt = ai.definePrompt({
+    name: 'suggestProductCategoriesPrompt',
+    input: {schema: SuggestProductCategoriesInputSchema},
+    output: {schema: SuggestProductCategoriesOutputSchema},
+    prompt: `Suggest relevant product categories for the following product description:\
+\
+{{{productDescription}}}`,
+  });
+
+  const suggestProductCategoriesFlow = ai.defineFlow(
+    {
+      name: 'suggestProductCategoriesFlow',
+      inputSchema: SuggestProductCategoriesInputSchema,
+      outputSchema: SuggestProductCategoriesOutputSchema,
+    },
+    async input => {
+      const {output} = await prompt(input);
+      return output!;
+    }
+  );
   return suggestProductCategoriesFlow(input);
 }
-
-const prompt = ai.definePrompt({
-  name: 'suggestProductCategoriesPrompt',
-  input: {schema: SuggestProductCategoriesInputSchema},
-  output: {schema: SuggestProductCategoriesOutputSchema},
-  prompt: `Suggest relevant product categories for the following product description:\n\n{{{productDescription}}}\n\nCategories:`,
-});
-
-const suggestProductCategoriesFlow = ai.defineFlow(
-  {
-    name: 'suggestProductCategoriesFlow',
-    inputSchema: SuggestProductCategoriesInputSchema,
-    outputSchema: SuggestProductCategoriesOutputSchema,
-  },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
-  }
-);
